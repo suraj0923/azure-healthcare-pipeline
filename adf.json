@@ -1,0 +1,15 @@
+{
+  "name": "RefreshHospitalDemo",
+  "properties": {
+    "parameters": {"root": {"type": "String"}},
+    "activities": [{
+      "name": "TransformBatch",
+      "type": "DatabricksNotebook",
+      "linkedServiceName": {"referenceName":"DemoDatabricks","type":"LinkedServiceReference"},
+      "typeProperties": {
+        "notebookPath": "/Shared/portfolio-demo",
+        "baseParameters": {"root":{"value":"@pipeline().parameters.root","type":"Expression"}}
+      }
+    }]
+  }
+}

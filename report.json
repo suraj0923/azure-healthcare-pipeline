@@ -1,0 +1,20 @@
+{
+  "gold": [
+    {
+      "site": "North",
+      "stays": 2,
+      "bed_days": 6
+    },
+    {
+      "site": "South",
+      "stays": 1,
+      "bed_days": 7
+    }
+  ],
+  "exceptions": [
+    {
+      "status": "invalid stay",
+      "rejected_keys": 1
+    }
+  ]
+}

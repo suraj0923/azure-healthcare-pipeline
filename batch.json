@@ -1,0 +1,7 @@
+[
+  {"id":"A","site":"North","days":2,"revision":1},
+  {"id":"A","site":"North","days":4,"revision":2},
+  {"id":"B","site":"South","days":7,"revision":1},
+  {"id":"C","site":"South","days":21,"revision":1},
+  {"id":"D","site":"North","days":2,"revision":1}
+]
