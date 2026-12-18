@@ -33,3 +33,7 @@ Run `python3 incremental.py` with Python 3.11+ and SQLite 3.37+. This second sce
 For a comparable Azure measurement, record elapsed cluster hours, billed compute units and storage transactions separately. Apply the actual region and contract prices. No Azure benchmark or incurred cost is claimed.
 
 For the separate Delta merge demo, place clean JSON arrays in changes/ and import delta_incremental.py with the same root parameter. Use one writer. Conflicting versions or invalid inputs stop the run before merge. Correct the source before replay. The demo re-reads the change directory and updates only newer target rows.
+
+## Does the SQL behave the same in Spark?
+
+With Java 17, Python 3.11 and pyspark 3.5.5, run `python spark_check.py`. Two fixtures check exact parity of site totals and rejection counts between local Spark and SQLite, including null stays and conflicting revisions. The CI job exercises local Spark only. It does not provision Azure.

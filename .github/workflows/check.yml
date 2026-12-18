@@ -22,3 +22,16 @@ jobs:
           addr=$(docker port "$id" 8080/tcp)
           curl --fail --silent --show-error --retry 10 --retry-all-errors --retry-delay 1 --max-time 5 "http://$addr/" -o "$RUNNER_TEMP/dashboard.html"
           cmp "$RUNNER_TEMP/dashboard.html" docs/index.html
+  spark-parity:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: pip install 'pyspark==3.5.5'
+      - run: python spark_check.py
