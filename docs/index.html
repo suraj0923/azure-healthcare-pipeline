@@ -1,32 +1,32 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Hospital batch reconciliation</title>
+<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Do retries duplicate stays?</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f4f5ef;color:#122f39;font:16px/1.55 system-ui}
-header,main{max-width:940px;margin:auto;padding:32px 5%}header{display:flex;justify-content:space-between;font:600 13px monospace;letter-spacing:.07em}a{color:#006956}h1{font:normal clamp(38px,6vw,64px)/1.05 Georgia;margin:0 0 18px;letter-spacing:-.04em}p{max-width:660px}
-section{background:white;padding:clamp(14px,4vw,40px);border:1px solid #d9ded9;border-radius:14px;margin:32px 0}select,button{font:inherit;background:white;color:inherit;border:1px solid #aabcb7;border-radius:7px;padding:8px;margin:4px}button{cursor:pointer}
-.row{margin:18px 0}.line{display:flex;justify-content:space-between;gap:12px}b{font-variant-numeric:tabular-nums}.track{background:#eef1ee;border-radius:5px}.bar{height:13px;background:#12836d;border-radius:5px;margin-top:5px}.row:first-child .bar{background:#ca572e}small{color:#435c62}
-</style>
-<header>MOHAMMED SURAJ SHAIK <a href="https://github.com/suraj0923/azure-healthcare-pipeline">Source ↗</a></header>
-<main><h1>Hospital batch reconciliation</h1><p>Five input rows became three valid stays. One revision superseded an earlier record and one key failed validation.</p><section><label>View <select id="metric"></select></label>
-<button id="order">Sort by value</button><div id="plot" aria-live="polite"></div><small id="note"></small></section>
-<small>Aggregate snapshot · Synthetic demonstration · Bars start at zero and scale to the largest displayed value.</small></main>
+*{box-sizing:border-box}body{margin:auto;max-width:1040px;background:#f5f6f7;color:#162538;font:16px/1.55 system-ui;padding:3% 5%}nav,footer{display:flex;gap:20px;flex-wrap:wrap;align-items:center;font-size:14px}nav{border-bottom:1px solid #ccd5dd;padding-bottom:18px}nav b{margin-right:auto;letter-spacing:.08em;font-size:12px}a{color:#07668c}h1{font:normal clamp(36px,6vw,62px)/1.06 Georgia;letter-spacing:-.04em;margin:40px 0 12px}p{max-width:720px}section,article{background:white;border:1px solid #dbe1e7;border-radius:14px;padding:clamp(12px,3vw,28px);margin:24px 0;overflow:auto}article{margin:0;border-top:4px solid #07668c}strong{display:block;font-size:clamp(22px,4vw,36px);color:#07668c}small,footer{color:#526277}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin:26px 0}input,select,button{max-width:100%;font:inherit;padding:9px;border-radius:7px;border:1px solid #a2acb6;color:inherit;background:white;margin:5px}button{background:#07668c;color:white;cursor:pointer}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{padding:10px;text-align:right;border-bottom:1px solid #dee5ed}td:first-child,th:first-child{text-align:left}pre{white-space:pre-wrap;font-size:14px}svg{max-width:580px;width:100%;display:block;margin:auto}h2{font-size:20px}progress{accent-color:#07668c;width:100%}footer{padding:18px 0}
+</style><nav><b>MOHAMMED SURAJ SHAIK</b><a href="snapshot.html">More charts</a><a href="https://github.com/suraj0923/azure-healthcare-pipeline">Code ↗</a></nav>
+<h1>Do retries duplicate stays?</h1><p>Replay a benchmark of four successive loads. A version check protects corrected records from older arrivals.</p><section><label>Batch <select id="stage"></select></label><div id="out"></div><small>Elapsed time comes from a local in-memory SQLite run. Azure timing and costs have not been measured.</small></section><footer>Synthetic local benchmark · <a href="https://github.com/suraj0923">All projects</a></footer>
 <script>
-const data={"bed_days": ["Latest valid revision per key.", {"North": 6, "South": 7}], "stays": ["Latest valid revision per key.", {"North": 2, "South": 1}]};
-const select=document.querySelector('#metric'), plot=document.querySelector('#plot'), button=document.querySelector('#order');
-let sorted=false;
-for(const key of Object.keys(data)) select.add(new Option(key,key));
-function draw(){
- const [note,values]=data[select.value], pairs=Object.entries(values);
- if(sorted) pairs.sort((a,b)=>b[1]-a[1]);
- const max=Math.max(...Object.values(values))||1;
- plot.replaceChildren();
- for(const [name,value] of pairs){
- const row=document.createElement('div');row.className='row';
- row.innerHTML='<div class="line"><span></span><b></b></div><div class="track"><div class="bar"></div></div>';
- row.querySelector('span').textContent=name.replaceAll('_',' ');
- row.querySelector('b').textContent=value.toLocaleString('en-US',{maximumFractionDigits:5});
- row.querySelector('.bar').style.width=100*value/max+'%';plot.append(row)}
- document.querySelector('#note').textContent=note;
+const el=id=>document.getElementById(id), pct=x=>(100*x).toFixed(1)+'%', cards=items=>'<div class="grid">'+Object.entries(items).map(([k,v])=>'<article><small>'+k+'</small><strong>'+v+'</strong></article>').join('')+'</div>';
+const table=(headers,rows)=>'<table><thead><tr>'+headers.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+const data={
+  "Initial": {
+    "records": 100000,
+    "writes": 100000,
+    "seconds": 0.4015
+  },
+  "Corrections": {
+    "records": 10000,
+    "writes": 10000,
+    "seconds": 0.0511
+  },
+  "Replay": {
+    "records": 10000,
+    "writes": 0,
+    "seconds": 0.0667
+  },
+  "Late arrivals": {
+    "records": 1000,
+    "writes": 0,
+    "seconds": 0.0061
+  }
 }
-select.onchange=draw;button.onclick=()=>{sorted=!sorted;button.textContent=sorted?'Original order':'Sort by value';draw()};draw();
+;const stage=el('stage');Object.keys(data).forEach(k=>stage.add(new Option(k,k)));function render(){const entries=Object.entries(data).slice(0,stage.selectedIndex+1),b=data[stage.value];el('out').innerHTML=cards({'Rows received':b.records.toLocaleString(),'Writes':b.writes.toLocaleString(),'Skipped':(b.records-b.writes).toLocaleString()})+table(['Batch','Writes','Seconds'],entries.map(([k,v])=>[k,v.writes,v.seconds]))}stage.selectedIndex=2;stage.onchange=render;render();
 </script></html>

@@ -24,4 +24,12 @@ The notebook overwrites four Delta snapshots in that directory. Use only disposa
 
 ## Verification and container
 
-Run `python3 -m unittest` in the project environment. Build the aggregate dashboard with `docker build -t portfolio-demo .` and start it with `docker run --rm -p 127.0.0.1:8080:8080 portfolio-demo`. Open http://localhost:8080. The image serves only the saved dashboard. Rerunning the analysis does not update the static snapshot.
+Run `python3 -m unittest` in the project environment. Build the aggregate dashboard with `docker build -t portfolio-demo .` and start it with `docker run --rm -p 127.0.0.1:8080:8080 portfolio-demo`. Open http://localhost:8080. The image serves a browser application and aggregate snapshots. Regenerating analysis files does not automatically refresh the embedded data.
+
+## Incremental replay benchmark
+
+Run `python3 incremental.py` with Python 3.11+ and SQLite 3.37+. This second scenario uses 100,000 synthetic stays and 10,000 corrections. An indexed upsert ignores stale events and exact retries. An invalid row or conflicting current revision rolls back the batch. Fix the input and replay. [Benchmark](benchmark.json) records local in-memory elapsed seconds, not cloud throughput. Unlike the snapshot example, this path rejects entire malformed batches.
+
+For a comparable Azure measurement, record elapsed cluster hours, billed compute units and storage transactions separately. Apply the actual region and contract prices. No Azure benchmark or incurred cost is claimed.
+
+For the separate Delta merge demo, place clean JSON arrays in changes/ and import delta_incremental.py with the same root parameter. Use one writer. Conflicting versions or invalid inputs stop the run before merge. Correct the source before replay. The demo re-reads the change directory and updates only newer target rows.

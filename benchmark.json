@@ -1,0 +1,22 @@
+{
+  "Initial": {
+    "records": 100000,
+    "writes": 100000,
+    "seconds": 0.4015
+  },
+  "Corrections": {
+    "records": 10000,
+    "writes": 10000,
+    "seconds": 0.0511
+  },
+  "Replay": {
+    "records": 10000,
+    "writes": 0,
+    "seconds": 0.0667
+  },
+  "Late arrivals": {
+    "records": 1000,
+    "writes": 0,
+    "seconds": 0.0061
+  }
+}
