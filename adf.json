@@ -2,14 +2,38 @@
   "name": "RefreshHospitalDemo",
   "properties": {
     "parameters": {"root": {"type": "String"}},
-    "activities": [{
-      "name": "TransformBatch",
-      "type": "DatabricksNotebook",
-      "linkedServiceName": {"referenceName":"DemoDatabricks","type":"LinkedServiceReference"},
-      "typeProperties": {
-        "notebookPath": "/Shared/portfolio-demo",
-        "baseParameters": {"root":{"value":"@pipeline().parameters.root","type":"Expression"}}
+    "concurrency": 1,
+    "activities": [
+      {
+        "name": "CheckInputExists",
+        "type": "Validation",
+        "typeProperties": {
+          "dataset": {"referenceName": "DemoInputBatch", "type": "DatasetReference"},
+          "timeout": "0.00:10:00",
+          "sleep": 30,
+          "minimumSize": 2
+        }
+      },
+      {
+        "name": "TransformBatch",
+        "type": "DatabricksNotebook",
+        "dependsOn": [{"activity": "CheckInputExists", "dependencyConditions": ["Succeeded"]}],
+        "policy": {"timeout": "0.01:00:00", "retry": 2, "retryIntervalInSeconds": 120},
+        "linkedServiceName": {"referenceName": "DemoDatabricks", "type": "LinkedServiceReference"},
+        "typeProperties": {
+          "notebookPath": "/Shared/portfolio-demo",
+          "baseParameters": {"root": {"value": "@pipeline().parameters.root", "type": "Expression"}}
+        }
+      },
+      {
+        "name": "ReportFailure",
+        "type": "Fail",
+        "dependsOn": [{"activity": "TransformBatch", "dependencyConditions": ["Failed"]}],
+        "typeProperties": {
+          "message": "Transformation failed after retries. Check the Databricks run output.",
+          "errorCode": "TRANSFORM_FAILED"
+        }
       }
-    }]
+    ]
   }
 }

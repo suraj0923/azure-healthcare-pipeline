@@ -1,0 +1,107 @@
+{
+  "runs": [
+    {
+      "batch_id": "batch-001",
+      "received": 1020,
+      "inserted": 1000,
+      "updated": 0,
+      "deleted": 0,
+      "stale": 0,
+      "duplicate": 10,
+      "quarantined": 10
+    },
+    {
+      "batch_id": "batch-002",
+      "received": 1142,
+      "inserted": 1000,
+      "updated": 100,
+      "deleted": 20,
+      "stale": 0,
+      "duplicate": 11,
+      "quarantined": 11
+    },
+    {
+      "batch_id": "batch-003",
+      "received": 1142,
+      "inserted": 1000,
+      "updated": 100,
+      "deleted": 20,
+      "stale": 0,
+      "duplicate": 11,
+      "quarantined": 11
+    },
+    {
+      "batch_id": "batch-004",
+      "received": 1142,
+      "inserted": 1000,
+      "updated": 100,
+      "deleted": 20,
+      "stale": 0,
+      "duplicate": 11,
+      "quarantined": 11
+    },
+    {
+      "batch_id": "batch-005",
+      "received": 1142,
+      "inserted": 1000,
+      "updated": 100,
+      "deleted": 20,
+      "stale": 0,
+      "duplicate": 11,
+      "quarantined": 11
+    }
+  ],
+  "quarantine": [
+    {
+      "reason": "invalid stay",
+      "rows": 18
+    },
+    {
+      "reason": "unknown operation",
+      "rows": 12
+    },
+    {
+      "reason": "bad revision",
+      "rows": 8
+    },
+    {
+      "reason": "missing key",
+      "rows": 8
+    },
+    {
+      "reason": "unknown site",
+      "rows": 8
+    }
+  ],
+  "gold": [
+    {
+      "site": "East",
+      "stays": 1236,
+      "bed_days": 9275,
+      "mean_days": 7.5
+    },
+    {
+      "site": "North",
+      "stays": 1205,
+      "bed_days": 8774,
+      "mean_days": 7.28
+    },
+    {
+      "site": "South",
+      "stays": 1266,
+      "bed_days": 9189,
+      "mean_days": 7.26
+    },
+    {
+      "site": "West",
+      "stays": 1213,
+      "bed_days": 8865,
+      "mean_days": 7.31
+    }
+  ],
+  "history": {
+    "versions": 5480,
+    "stays": 5000,
+    "deleted_stays": 80
+  }
+}
